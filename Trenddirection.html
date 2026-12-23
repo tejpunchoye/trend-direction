@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1220" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Market Trend Board</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --panel:#111c2e;
+    --line:#22314a;
+    --text:#e8eef8;
+    --muted:#8aa0bd;
+    --up:#16a34a;
+    --down:#dc2626;
+    --neutral:#64748b;
+    --accent:#2563eb;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 18px);
+  }
+  .app{max-width:720px;margin:0 auto;padding:0 16px;}
+
+  h1{font-size:1.2rem;margin:0 0 4px;letter-spacing:.2px;}
+  .sub{margin:0 0 16px;color:var(--muted);font-size:.8rem;}
+
+  /* ---------- picker ---------- */
+  .picker{display:flex;gap:8px;margin-bottom:16px;}
+  select{
+    flex:1;min-width:0;padding:13px 34px 13px 14px;
+    border-radius:12px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);font-size:1rem;font-weight:600;
+    appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%238aa0bd' stroke-width='2' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 13px center;
+  }
+  select:disabled{opacity:.55;}
+  #addBtn{
+    padding:13px 20px;border-radius:12px;border:0;background:var(--accent);
+    color:#fff;font-size:1rem;font-weight:700;cursor:pointer;
+    touch-action:manipulation;
+  }
+  #addBtn:active{transform:scale(.97);}
+  #addBtn:disabled{background:#1e3a8a;color:#93a4bd;cursor:default;}
+
+  /* ---------- board ---------- */
+  .board{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{width:100%;min-width:340px;border-collapse:collapse;table-layout:fixed;}
+  thead th{
+    font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--muted);font-weight:700;padding:8px 4px 10px;text-align:center;
+  }
+  thead th.th-pair{text-align:left;width:78px;padding-left:4px;}
+  thead th.th-del{width:38px;}
+
+  tbody td{padding:4px;vertical-align:middle;}
+  .pair-name{font-size:.88rem;font-weight:800;letter-spacing:.3px;padding-left:4px;}
+
+  .cell{
+    width:100%;min-height:58px;border-radius:12px;
+    border:1px dashed var(--line);background:transparent;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:4px 2px;cursor:pointer;font-family:inherit;line-height:1.05;
+    touch-action:manipulation;user-select:none;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .cell .arrow{font-size:.95rem;line-height:1;}
+  .cell .word{font-size:.66rem;font-weight:800;letter-spacing:.02em;}
+
+  .cell.up{background:var(--up);color:#fff;border:1px solid var(--up);}
+  .cell.down{background:var(--down);color:#fff;border:1px solid var(--down);}
+  .cell.neutral{background:var(--neutral);color:#fff;border:1px solid var(--neutral);}
+  .cell:active{filter:brightness(1.12);}
+
+  .del{
+    width:32px;height:32px;border-radius:9px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font-size:.9rem;line-height:1;
+    cursor:pointer;touch-action:manipulation;
+  }
+  .del:active{background:#1c2a41;color:#fff;}
+
+  /* ---------- misc ---------- */
+  .empty-msg{
+    margin:18px 0 0;text-align:center;color:var(--muted);font-size:.85rem;
+    border:1px dashed var(--line);border-radius:12px;padding:18px 14px;
+  }
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);font-weight:600;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dot.up{background:var(--up);}
+  .dot.down{background:var(--down);}
+  .dot.neutral{background:var(--neutral);}
+  .dot.empty{background:transparent;border:1px dashed var(--muted);}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Market Trend Board</h1>
+  <p class="sub"></p>
+
+  <div class="picker">
+    <select id="pairSelect" aria-label="Select currency pair"></select>
+    <button id="addBtn" type="button">Add</button>
+  </div>
+
+  <div class="board">
+    <table id="table">
+      <thead>
+        <tr>
+          <th class="th-pair">Pair</th>
+          <th>15M</th>
+          <th>1H</th>
+          <th>4H</th>
+          <th class="th-del"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+ 
+
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===================== CONFIG ===================== */
+  const PAIRS      = ["EURUSD", "USDJPY", "GBPUSD", "USDCHF", "XAUUSD"];
+  const TIMEFRAMES = ["15M", "1H", "4H"];
+
+  // Cell states in cycle order: 0 = empty, 1 = uptrend, 2 = bearish, 3 = neutral
+  const STATES = [
+    { key: "empty",   arrow: "—", word: "",        label: "Empty"    },
+    { key: "up",      arrow: "▲", word: "Uptrend", label: "Uptrend"  },
+    { key: "down",    arrow: "▼", word: "Bearish", label: "Bearish"  },
+    { key: "neutral", arrow: "◆", word: "Neutral", label: "Neutral"  }
+  ];
+
+  // true  -> Empty → Uptrend → Bearish → Neutral → Empty  (4-step loop)
+  // false -> Uptrend → Bearish → Neutral → Uptrend        (3-step loop)
+  const LOOP_INCLUDES_EMPTY = true;
+
+  const STORE_KEY = "marketTrendBoard.v1";
+
+  /* ===================== DOM ===================== */
+  const pairSelect = document.getElementById("pairSelect");
+  const addBtn     = document.getElementById("addBtn");
+  const tbody      = document.getElementById("tbody");
+  const table      = document.getElementById("table");
+  const emptyMsg   = document.getElementById("emptyMsg");
+
+  /* ===================== STATE ===================== */
+  let rows = load();
+
+  /* ===================== HELPERS ===================== */
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function nextState(i) {
+    if (LOOP_INCLUDES_EMPTY) return (i + 1) % STATES.length;
+    return i === 0 ? 1 : (i % 3) + 1;   // 0→1, 1→2, 2→3, 3→1
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return [];
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data)) return [];
+      const seen = new Set();
+      return data
+        .filter(r => r && PAIRS.includes(r.pair) && !seen.has(r.pair) && seen.add(r.pair))
+        .map(r => {
+          const cells = {};
+          TIMEFRAMES.forEach(tf => {
+            const v = Number(r.cells && r.cells[tf]);
+            cells[tf] = Number.isInteger(v) && v >= 0 && v < STATES.length ? v : 0;
+          });
+          return { id: r.id || uid(), pair: r.pair, cells };
+        });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(rows));
+    } catch (e) { /* storage unavailable — app still works in-memory */ }
+  }
+
+  /* ===================== RENDER ===================== */
+  function renderSelect() {
+    const used = new Set(rows.map(r => r.pair));
+    const available = PAIRS.filter(p => !used.has(p));
+
+    pairSelect.innerHTML = "";
+
+    if (available.length === 0) {
+      const o = document.createElement("option");
+      o.value = "";
+      o.textContent = "All pairs added";
+      pairSelect.appendChild(o);
+      pairSelect.disabled = true;
+      addBtn.disabled = true;
+      return;
+    }
+
+    available.forEach(p => {
+      const o = document.createElement("option");
+      o.value = p;
+      o.textContent = p;
+      pairSelect.appendChild(o);
+    });
+    pairSelect.disabled = false;
+    addBtn.disabled = false;
+  }
+
+  function paintCell(btn, state) {
+    const s = STATES[state];
+    btn.className = "cell " + s.key;
+    btn.setAttribute("aria-label", s.label);
+    btn.innerHTML = s.word
+      ? '<span class="arrow">' + s.arrow + '</span><span class="word">' + s.word + "</span>"
+      : '<span class="arrow">' + s.arrow + "</span>";
+  }
+
+  function renderTable() {
+    tbody.innerHTML = "";
+
+    rows.forEach(row => {
+      const tr = document.createElement("tr");
+      tr.dataset.id = row.id;
+
+      // Column 1 — currency pair
+      const tdPair = document.createElement("td");
+      const span = document.createElement("span");
+      span.className = "pair-name";
+      span.textContent = row.pair;
+      tdPair.appendChild(span);
+      tr.appendChild(tdPair);
+
+      // Columns 2..4 — timeframes
+      TIMEFRAMES.forEach(tf => {
+        const td = document.createElement("td");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.id = row.id;
+        btn.dataset.tf = tf;
+        paintCell(btn, row.cells[tf]);
+        td.appendChild(btn);
+        tr.appendChild(td);
+      });
+
+      // Remove column
+      const tdDel = document.createElement("td");
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "del";
+      del.dataset.del = row.id;
+      del.setAttribute("aria-label", "Remove " + row.pair);
+      del.textContent = "✕";
+      tdDel.appendChild(del);
+      tr.appendChild(tdDel);
+
+      tbody.appendChild(tr);
+    });
+
+    const has = rows.length > 0;
+    table.style.display = has ? "" : "none";
+    emptyMsg.style.display = has ? "none" : "block";
+  }
+
+  function render() {
+    renderSelect();
+    renderTable();
+  }
+
+  /* ===================== ACTIONS ===================== */
+  function addPair(pair) {
+    if (!PAIRS.includes(pair)) return;
+    if (rows.some(r => r.pair === pair)) return;   // each pair only once
+
+    const cells = {};
+    TIMEFRAMES.forEach(tf => { cells[tf] = 0; });  // default = empty
+
+    rows.push({ id: uid(), pair: pair, cells: cells });
+    save();
+    render();
+  }
+
+  function removePair(id) {
+    rows = rows.filter(r => r.id !== id);
+    save();
+    render();
+  }
+
+  /* ===================== EVENTS ===================== */
+  addBtn.addEventListener("click", function () {
+    addPair(pairSelect.value);
+  });
+
+  tbody.addEventListener("click", function (e) {
+    // Remove button
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      removePair(del.dataset.del);
+      return;
+    }
+
+    // Trend cell
+    const cell = e.target.closest(".cell");
+    if (!cell) return;
+
+    const row = rows.find(r => r.id === cell.dataset.id);
+    if (!row) return;
+
+    const tf = cell.dataset.tf;
+    row.cells[tf] = nextState(row.cells[tf]);
+    save();
+    paintCell(cell, row.cells[tf]);
+  });
+
+  /* ===================== INIT ===================== */
+  render();
+})();
+</script>
+</body>
+</html>
